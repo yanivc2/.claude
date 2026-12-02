@@ -302,6 +302,50 @@ export async function listZClosings({ limit = 30, scope = null, zNumber = '' } =
   );
 }
 
+/**
+ * 🧾 הסגירה בחנות מול דוח ה-Z שהמזכירה הזינה — לוח הבקרה (בעלים 02/12: "שהמזכירה תוכל להשוות בין הסגירה
+ * שנעשתה בחנות לבין הכסף וה-Z שהיא מקבלת"). מצמיד לכל סגירה `zr`: דוח ה-Z של **אותה חנות ואותו מספר Z**
+ * (החדש מביניהם, אם הוזן פעמיים) — `{id, z_date, drawer_cash, deposit_total, deposit_count}` — או `null`
+ * כשהדוח טרם הוזן. ההשוואה עצמה בתצוגה: מגירה שבסגירה מול המגירה שב-Z, והמזומן שנספר מול מה שהוצהר כהפקדה
+ * (שקיות ההפקדה של אותו Z — `deposits`, כמו `depositTotalForZ`). סגירה בלי חנות או בלי מספר Z — `zr = null`.
+ * שתי שאילתות לכל הרשימה, לא לכל שורה.
+ */
+export async function withZReportCompare(closings, x = getExecutor()) {
+  const list = closings || [];
+  const zOf = (v) => String(v ?? '').trim();
+  const key = (storeId, z) => `${Number(storeId)}|${zOf(z)}`;
+  for (const c of list) c.zr = null;
+  const want = list.filter((c) => c.store_id && zOf(c.z_number));
+  if (!want.length) return list;
+  const stores = [...new Set(want.map((c) => Number(c.store_id)))];
+  const zs = [...new Set(want.map((c) => zOf(c.z_number)))];
+  const reps = await x.many(
+    `SELECT id, store_id, z_number, z_date, drawer_cash FROM z_reports
+      WHERE store_id IN (${stores.map(() => '?').join(',')}) AND z_number IN (${zs.map(() => '?').join(',')})
+      ORDER BY id DESC`,
+    [...stores, ...zs],
+  );
+  const byKey = new Map();
+  for (const r of reps) if (!byKey.has(key(r.store_id, r.z_number))) byKey.set(key(r.store_id, r.z_number), r);
+  const ids = [...new Set([...byKey.values()].map((r) => Number(r.id)))];
+  const dep = new Map();
+  if (ids.length) {
+    const rows = await x.many(
+      `SELECT z_report_id, COALESCE(SUM(amount), 0) AS total, COUNT(*) AS n FROM deposits
+        WHERE z_report_id IN (${ids.map(() => '?').join(',')}) GROUP BY z_report_id`,
+      ids,
+    );
+    for (const d of rows) dep.set(Number(d.z_report_id), { total: Number(d.total) || 0, n: Number(d.n) || 0 });
+  }
+  for (const c of want) {
+    const r = byKey.get(key(c.store_id, c.z_number));
+    if (!r) continue;
+    const d = dep.get(Number(r.id)) || { total: 0, n: 0 };
+    c.zr = { id: Number(r.id), z_date: r.z_date, drawer_cash: Number(r.drawer_cash) || 0, deposit_total: d.total, deposit_count: d.n };
+  }
+  return list;
+}
+
 /** A single closing (with store name). Throws NotFoundError if it doesn't exist. */
 export async function getZClosing(id, x = getExecutor()) {
   const row = await x.one(

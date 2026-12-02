@@ -21,6 +21,7 @@ import { listNotifications, unscopedNotificationCount } from '../services/notifi
 // אותו"; היא נשארת בפעמון ובטלגרם.
 // + צ׳ק באותו מספר וסכום בשני חשבונות (בעלים 21/10: "תן התראה על כך בלוח הבקרה ושלח לי פוש") — services/checkTwins.js.
 const CASH_ALERT_KINDS = ['salary_cleared_unmatched', 'check_twin'];
+import { listZClosings, withZReportCompare } from '../services/zclosing.js';
 import { listDeposits, zReportsWithoutDeposit, declaredNotDeposited, depositVerifications, depositZDiffs } from '../services/deposits.js';
 import { voidedChecksSeenInBank } from '../services/reconciliation.js';
 import { searchSuppliers, listSuppliers } from '../services/suppliers.js';
@@ -87,6 +88,9 @@ router.get('/', requirePageAccess('nav_dashboard'), async (req, res, next) => {
     }
 
     const depositRows = await listDeposits({ scope, storeId, limit: 20 });
+    // 🧾 סגירות אחרונות מול דוח ה-Z שהוזן (בעלים 02/12) — אותו תחום של דף סגירת Z (req.scope כבר מצומצם
+    // לחנות הפעילה), ולכל סגירה הדוח של אותה חנות ואותו מספר Z.
+    const recentClosings = await withZReportCompare(await listZClosings({ limit: 20, scope }));
     res.render('dashboard', {
       title: 'לוח בקרה',
       stats: await dashboardStats(scope, storeId),
@@ -125,6 +129,7 @@ router.get('/', requirePageAccess('nav_dashboard'), async (req, res, next) => {
         : 0,
       settledCash: await settledCashExpenses(scope, 30, storeId),
       cashErr: req.query.cashErr ? String(req.query.cashErr) : null,
+      recentClosings,
       depositsHistory: depositRows,
       // אותה טבלה של המרקורים, ולכן אותם נתונים בדיוק (partials/_deposits.ejs).
       depVerify: await depositVerifications(depositRows),

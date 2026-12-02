@@ -143,6 +143,45 @@
 </div>
 <% } %>
 
+<%# 🧾 סגירות אחרונות מול דוח ה-Z שהוזן (בעלים 02/12: "למי שיש גישה ללוח בקרה יהיה רובריקה עם סגירות אחרונות
+    שהמזכירה תוכל להשוות בין הסגירה שנעשתה בחנות לבין הכסף וה-Z שהיא מקבלת"; מיקום — "ראשונה אחרי החיפוש").
+    אותן שורות של דף סגירת Z (zclosing/_closingRows.ejs) + שתי עמודות השוואה (services/zclosing.js#withZReportCompare).
+    בלי ערוך/מחק — אלה בדף סגירת Z. %>
+<% var _rc = (typeof recentClosings !== 'undefined' && recentClosings) ? recentClosings : []; %>
+<% var _rcStore = !(typeof storeId !== 'undefined' && storeId); var _rcCols = _rcStore ? 11 : 10; %>
+<div class="card" id="recent-closings">
+  <h2 style="margin:0 0 .5rem">סגירות אחרונות</h2>
+  <p class="muted" style="margin:0 0 .5rem; font-size:12px">הסגירה שנעשתה בחנות מול דוח ה-Z שהוזן לאותו מספר Z: <strong>מגירה ב-Z שהוזן</strong> — המגירה שהוזנה מה-Z המודפס, מול המגירה שבסגירה; <strong>הופקד</strong> — שקיות ההפקדה שהוצהרו לאותו Z, מול המזומן שנספר בסגירה.</p>
+  <div class="table-scroll">
+    <table class="sortable">
+      <thead><tr><th>עובד</th><% if (_rcStore) { %><th>חנות</th><% } %><th>Z</th><th>סיום</th><th class="right">מגירה</th><th class="right">נספר</th><th class="right">הוצאות</th><th class="right">סה"כ</th><th class="right">חוסר / יתרה</th><th class="right">מגירה ב-Z שהוזן</th><th class="right">הופקד</th></tr></thead>
+      <tbody>
+        <% if (!_rc.length) { %><tr><td colspan="<%= _rcCols %>" class="muted">אין סגירות עדיין.</td></tr><% } %>
+        <%- include('zclosing/_closingRows', { closings: _rc, isOwner: !!(currentUser && currentUser.role === 'owner'), compare: true, actions: false, showStore: _rcStore }) %>
+      </tbody>
+      <% if (_rc.length) {
+           var _rcSum = function (k) { return _rc.reduce(function (n, c) { return n + Number(c[k] || 0); }, 0); };
+           var _rcDiff = _rc.reduce(function (n, c) { return n + (Number(c.grand_total || 0) - Number(c.drawer_cash || 0)); }, 0); %>
+        <tfoot>
+          <tr>
+            <th colspan="<%= _rcStore ? 4 : 3 %>">סה"כ <span class="muted" style="font-weight:400">(<%= _rc.length %> סגירות)</span></th>
+            <th class="right"><%= formatIls(_rcSum('drawer_cash')) %></th>
+            <th class="right"><%= formatIls(_rcSum('total_cash')) %></th>
+            <th class="right"><%= formatIls(_rcSum('total_expenses')) %></th>
+            <th class="right"><strong><%= formatIls(_rcSum('grand_total')) %></strong></th>
+            <th class="right">
+              <% if (_rcDiff === 0) { %><span class="badge b-approved">0</span>
+              <% } else if (_rcDiff > 0) { %><strong style="color:var(--color-ok)" dir="ltr">+<%= formatIls(_rcDiff) %></strong>
+              <% } else { %><strong style="color:var(--color-bad)" dir="ltr">-<%= formatIls(-_rcDiff) %></strong><% } %>
+            </th>
+            <th></th><th></th>
+          </tr>
+        </tfoot>
+      <% } %>
+    </table>
+  </div>
+</div>
+
 <%# 🔴 התראות המזומן יושבות **בלוח הבקרה**, מעל הרשימה שהן מדברות עליה — לא רק בפעמון. רק מה שדורש
     תשומת לב: צ׳ק שכר שנפרע בבנק לפני שהותאם (אותו שכר עלול לצאת פעמיים), וכל עוד לא נקרא ("✓ ראיתי").
     התאמה שבוצעה כבר נסגרה ולכן אינה כאן (בעלים, 16/10) — היא בפעמון ובטלגרם. no-collapse — אזהרה לא
