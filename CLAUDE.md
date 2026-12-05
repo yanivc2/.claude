@@ -28,6 +28,11 @@ platform's rules, so they are expected to differ and that is not drift.
 4. **One machine per session.** Both machines are reachable through Desktop
    Commander, which is not a reason to use both. Ask before starting work on the
    other one.
+5. **Ask for approval in plain language.** The owner is not a programmer; a yes to
+   "commit and push?" is not informed consent. Say what will change, where (this
+   PC, the Mac, GitHub), what it affects and whether it can be undone. Mark clearly
+   when a step changes how every session behaves (hooks, `settings.json`, this
+   file) rather than just saving or syncing work.
 
 ## Iron rules for files and folders
 
