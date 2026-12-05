@@ -3,6 +3,9 @@
 # Temp copies the CLI leaves behind when a credentials write is interrupted
 .credentials.json*
 daemon/
+# Telegram channel state: bot tokens (.env, *.key), access lists and the
+# voice notes and photos people sent to the bots. Never commit.
+channels/
 
 # Machine and account identity written by the CLI. Holds machineID and userID.
 .claude.json
@@ -50,7 +53,12 @@ plugins/installed_plugins.json
 plugins/known_marketplaces.json
 plugins/plugin-catalog-cache.json
 plugins/cache/
+plugins/plugin-directory-cache-v2.json
+plugins/store/
 context-mode/
+
+# Dated backups a tool leaves next to the file it rewrote
+*.bak-*
 
 # Superseded settings. Kept on disk on purpose, never committed.
 settings.json.bak*
