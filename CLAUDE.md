@@ -59,6 +59,13 @@ Active model: `opus` at `effortLevel: xhigh` (`settings.json`).
 - `C:\Users\yaniv\Vault\INDEX.md` — the map of this machine: what exists, what each
   thing does, where it sits. Answer "what is on this machine" from there. Its long
   records live beside it in `Vault\_organize\`.
+- `C:\Users\yaniv\Vault\About\goals.md` — my goals for the year and the quarter (IDs
+  `G1`, `G2`…), their order of priority and what is deliberately "not now". Read it
+  before planning, prioritising or proposing new work, and say so once when a request
+  serves none of them. Do not edit it unasked.
+- `C:\Users\yaniv\Vault\Templates\ideal-state.md` — for a large or recurring task,
+  write sections 1-2 (current state, checkable criteria) before starting and section 3
+  (evidence per criterion) before reporting it done.
 - **Never Read a `machine-index*.json`** — 5 MB is roughly 1.3M tokens. It is denied
   in `settings.json` on purpose. The map is the Markdown, not the JSON.
 - `.claude/rules/config-repo.md` — how this repo is laid out and how to change it safely.
