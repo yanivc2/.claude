@@ -214,6 +214,11 @@
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/skills-drift.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/git-sync-check.mjs\"",
+            "timeout": 15
           }
         ]
       },
@@ -234,6 +239,17 @@
           {
             "type": "command",
             "command": "\"C:/Program Files/nodejs/node.exe\" \"C:/Users/yaniv/.claude/hooks/context-mode-cache-heal.mjs\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/hebrew-prompt-reminder.mjs\"",
+            "timeout": 10
           }
         ]
       }
