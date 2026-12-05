@@ -10,7 +10,7 @@
 //
 // Fail-safe like doc-sync-hook.mjs: any internal error allows the stop. Loop guard: at most
 // MAX_BLOCKS consecutive blocks per session (a state file in the OS temp dir), then it lets go.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, openSync, readSync, closeSync, fstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +18,29 @@ import { pathToFileURL } from 'node:url';
 export const MIN_LETTERS = 40;
 export const MIN_HEBREW = 0.5;
 const MAX_BLOCKS = 2;
+// Read only the end of the transcript. A long session's transcript passes 1 GB, beyond Node's
+// maximum string length (~0.54 GB): reading it whole threw, the fail-safe let every stop through,
+// and English replies reached the user unchecked. The final reply is always at the end.
+export const TAIL_BYTES = 8 * 1024 * 1024;
+
+/** Complete JSONL lines from the last `max` bytes of a file, plus the file size. */
+export function tailLines(path, max = TAIL_BYTES) {
+  const fd = openSync(path, 'r');
+  try {
+    const size = fstatSync(fd).size;
+    const start = Math.max(0, size - max);
+    const buf = Buffer.alloc(size - start);
+    let off = 0;
+    while (off < buf.length) {
+      const n = readSync(fd, buf, off, buf.length - off, start + off);
+      if (n <= 0) break;
+      off += n;
+    }
+    let text = buf.subarray(0, off).toString('utf8');
+    if (start > 0) { const nl = text.indexOf('\n'); text = nl >= 0 ? text.slice(nl + 1) : ''; }
+    return { size, lines: text.split('\n').filter(Boolean) };
+  } finally { closeSync(fd); }
+}
 
 /** Hebrew share of the letters in a reply, after removing code, URLs and paths. */
 export function hebrewShare(text) {
@@ -58,7 +81,7 @@ function main() {
   try { payload = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { return; }
   const path = payload.transcript_path;
   if (!path || !existsSync(path)) return;
-  const lines = readFileSync(path, 'utf8').split('\n').filter(Boolean);
+  const { size, lines } = tailLines(path);
   const reply = finalReply(lines);
   const s = hebrewShare(reply);
 
@@ -67,16 +90,16 @@ function main() {
   try { st = JSON.parse(readFileSync(state, 'utf8')) || {}; } catch { st = {}; }
   // The same hook can be configured twice (global ~/.claude settings + a project's). Both run on the
   // same stop: the second repeats the first one's verdict as is — it neither counts nor re-decides.
-  const sameStop = st.len === lines.length;
+  const sameStop = st.len === size;
   if (sameStop && !st.blocked) return;
   const count = st.count || 0;
   if (sameStop) { console.log(JSON.stringify(blockMsg(s))); return; }
 
   if (s.total < MIN_LETTERS || s.share >= MIN_HEBREW || count >= MAX_BLOCKS) {
-    try { writeFileSync(state, JSON.stringify({ count: 0, len: lines.length, blocked: false })); } catch { /* ignore */ }
+    try { writeFileSync(state, JSON.stringify({ count: 0, len: size, blocked: false })); } catch { /* ignore */ }
     return;
   }
-  try { writeFileSync(state, JSON.stringify({ count: count + 1, len: lines.length, blocked: true })); } catch { /* ignore */ }
+  try { writeFileSync(state, JSON.stringify({ count: count + 1, len: size, blocked: true })); } catch { /* ignore */ }
   console.log(JSON.stringify(blockMsg(s)));
 }
 
