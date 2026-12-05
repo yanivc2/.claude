@@ -66,6 +66,10 @@ public/          — static assets
 - `main` is protected. Work on `<type>/<short-desc>` branches.
 - Commits: `<type>: <imperative summary>` (`feat`, `fix`, `chore`, `refactor`, `docs`, `test`).
 - One concern per PR; squash merge.
+- The owner is not a programmer. Never commit, push, open or merge a PR, or delete
+  a branch without his explicit yes. When such a step is due, offer it yourself, one
+  step at a time, in plain Hebrew: what will change, where, what it affects and
+  whether it can be undone.
 
 **Verification**
 - Run `{{PACKAGE_MANAGER}} run typecheck` after every non-trivial change. Never skip it.

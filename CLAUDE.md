@@ -32,7 +32,10 @@ platform's rules, so they are expected to differ and that is not drift.
    "commit and push?" is not informed consent. Say what will change, where (this
    PC, the Mac, GitHub), what it affects and whether it can be undone. Mark clearly
    when a step changes how every session behaves (hooks, `settings.json`, this
-   file) rather than just saving or syncing work.
+   file) rather than just saving or syncing work. When a save or sync step is due
+   (commit, push, pull, pull request, merge, branch cleanup), offer it yourself,
+   one step at a time, and wait for the answer — never do it silently and never
+   skip the offer.
 
 ## Iron rules for files and folders
 
