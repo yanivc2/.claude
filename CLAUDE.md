@@ -36,6 +36,12 @@ platform's rules, so they are expected to differ and that is not drift.
    (commit, push, pull, pull request, merge, branch cleanup), offer it yourself,
    one step at a time, and wait for the answer — never do it silently and never
    skip the offer.
+6. **Sub-agents: result quality first.** Save tokens only where the result is not
+   affected. Plan, decide and review on the main session's model. Delegate to a
+   cheaper model only mechanical work: searching, reading and extracting, running
+   checks. Give each sub-agent a narrow brief and only the tools it needs. Anything
+   that needs judgment (design, code review, final verification) stays on the
+   strongest model.
 
 ## Iron rules for files and folders
 
