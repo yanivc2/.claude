@@ -214,6 +214,11 @@
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/skills-drift.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/git-sync-check.mjs\"",
+            "timeout": 15
           }
         ]
       },

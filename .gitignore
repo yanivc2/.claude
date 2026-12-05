@@ -1,5 +1,7 @@
 # Secrets and key material
 .credentials.json
+# Temp copies the CLI leaves behind when a credentials write is interrupted
+.credentials.json*
 daemon/
 
 # Machine and account identity written by the CLI. Holds machineID and userID.
